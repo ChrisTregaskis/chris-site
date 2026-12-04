@@ -1,9 +1,8 @@
 import { type EnquiryValues } from "./enquiryFields";
 
 /**
- * Where enquiries go, under `VITE_CHRIS_API`. **Not built yet**: the API only
- * has `/resume` today, so until Chris adds this route every send fails and the
- * form offers LinkedIn instead. The proposed route is in the 3c handover.
+ * Where enquiries go, under `VITE_CHRIS_API` (the separate `chris-api` Lambda,
+ * which emails each one on). A failed send makes the form offer LinkedIn.
  */
 export const ENQUIRY_PATH = "/enquiry";
 
