@@ -35,9 +35,13 @@
  *   { "sleep": 800 }
  *   { "screenshot": "home-01-hero", "fullPage": false }    -> <run-dir>/home-01-hero.png
  *   { "eval": "window.innerWidth", "save": "home-width" }  -> <run-dir>/home-width.json
+ *   { "evalFile": "../checks/pinned-clearance.js", "save": "pinned" }
+ *                                     the same, with the expression in a file
+ *                                     (relative to the journey's folder)
  *     eval checks (a mismatch fails the journey):
  *       "expect": <value>            the result, JSON-equal
  *       "expectIncludes": "text"     JSON of the result contains this text
+ *   { "viewport": [390, 600] }        resize (mobile below 768); "goto" again after it
  *   { "expectNoWrites": true }        no POST/PUT/PATCH/DELETE was attempted so far
  *   { "expectNoErrors": true }        no uncaught page error so far
  *
@@ -55,7 +59,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { execSync } from "node:child_process";
 
 const MCP_PUPPETEER = join(
@@ -243,8 +247,23 @@ try {
         path: join(runDir, `${step.screenshot}.png`),
         fullPage: step.fullPage === true,
       });
-    } else if (step.eval) {
-      const value = await page.evaluate(step.eval);
+    } else if (step.viewport) {
+      const [stepWidth, stepHeight] = step.viewport;
+      const stepMobile = stepWidth < 768;
+      await page.setViewport({
+        width: stepWidth,
+        height: stepHeight,
+        isMobile: stepMobile,
+        hasTouch: stepMobile,
+      });
+    } else if (step.eval || step.evalFile) {
+      const source = step.evalFile
+        ? readFileSync(
+            resolve(dirname(resolve(journeyPath)), step.evalFile),
+            "utf8",
+          )
+        : step.eval;
+      const value = await page.evaluate(source);
 
       if (step.save) {
         writeFileSync(

@@ -5,6 +5,8 @@ import {
   figureEdge,
   fitScale,
   MAX_ZOOM,
+  MIN_ZOOM,
+  TAG_ROOM_PX,
   zoomFor,
 } from "./zoom";
 
@@ -43,12 +45,52 @@ describe("the figure's growth while taken apart", () => {
     expect(high).toBeLessThan(low);
   });
 
-  it("never grows past the most it may, nor shrinks", () => {
+  it("never grows past the most it may, nor shrinks for want of width", () => {
     const roomy = { ...AT_1440, left: 600, right: 1158, top: 500, bottom: 858 };
     expect(zoomFor(roomy)).toBe(MAX_ZOOM);
     const cramped = { ...AT_1440, left: 0, right: 558 };
     expect(zoomFor(cramped)).toBe(1);
     expect(zoomFor({ ...AT_1440, right: AT_1440.left })).toBe(1);
+  });
+});
+
+describe("the figure in a window too short for it", () => {
+  /** The figure's column in a 1280×600 window, where its stage pins 36px down. */
+  const AT_1280_600 = {
+    left: 91,
+    right: 659,
+    top: 92,
+    bottom: 457,
+    ceiling: 80,
+    edge: 24,
+  };
+  /** Where the top of everything drawn apart lands at `zoom`, its tags' row included, px. */
+  const reach = (room: typeof AT_1280_600, zoom: number) => {
+    const width = room.right - room.left;
+    const height = room.bottom - room.top;
+    const k = fitScale(width, height);
+    const drawnTop =
+      room.top + (height - 590 * k) / 2 + (APART_EXTENT.top + 150) * k;
+    return room.bottom - (room.bottom - drawnTop) * zoom - TAG_ROOM_PX;
+  };
+
+  it("would reach under the top bar as drawn", () => {
+    expect(reach(AT_1280_600, 1)).toBeLessThan(AT_1280_600.ceiling);
+  });
+
+  it("shrinks from its bottom-right corner until its tags clear the bar", () => {
+    const zoom = zoomFor(AT_1280_600);
+    expect(zoom).toBeLessThan(1);
+    expect(zoom).toBeGreaterThanOrEqual(MIN_ZOOM);
+    expect(reach(AT_1280_600, zoom)).toBeGreaterThanOrEqual(
+      AT_1280_600.ceiling - 0.001,
+    );
+  });
+
+  it("shrinks less the more room it has, and no further than the least it may", () => {
+    const roomier = zoomFor({ ...AT_1280_600, ceiling: 60 });
+    expect(roomier).toBeGreaterThan(zoomFor(AT_1280_600));
+    expect(zoomFor({ ...AT_1280_600, ceiling: 300 })).toBe(MIN_ZOOM);
   });
 });
 

@@ -1,0 +1,67 @@
+{
+  "width": 1280,
+  "height": 600,
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "sleep": 1000 },
+    {
+      "evalFile": "../checks/pinned-clearance.js",
+      "save": "pinned-1280x600",
+      "expect": {
+        "violations": [],
+        "pinned": ["#burpees", "#how-it-was-built", "#physio", "#work"]
+      }
+    },
+    { "viewport": [1440, 600] },
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "sleep": 1000 },
+    {
+      "evalFile": "../checks/pinned-clearance.js",
+      "save": "pinned-1440x600",
+      "expect": {
+        "violations": [],
+        "pinned": ["#burpees", "#how-it-was-built", "#physio", "#work"]
+      }
+    },
+    { "viewport": [390, 600] },
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "sleep": 1000 },
+    {
+      "evalFile": "../checks/pinned-clearance.js",
+      "save": "pinned-390x600",
+      "expect": {
+        "violations": [],
+        "pinned": ["#burpees", "#how-it-was-built", "#physio", "#work"]
+      }
+    },
+    { "viewport": [375, 667] },
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "sleep": 1000 },
+    {
+      "evalFile": "../checks/pinned-clearance.js",
+      "save": "pinned-375x667",
+      "expect": {
+        "violations": [],
+        "pinned": ["#burpees", "#how-it-was-built", "#physio", "#work"]
+      }
+    },
+    { "viewport": [320, 568] },
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "sleep": 1000 },
+    {
+      "evalFile": "../checks/pinned-clearance.js",
+      "save": "pinned-320x568",
+      "expect": {
+        "violations": [],
+        "pinned": ["#burpees", "#how-it-was-built", "#physio", "#work"]
+      }
+    },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}

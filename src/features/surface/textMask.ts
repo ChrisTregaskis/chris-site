@@ -2,6 +2,13 @@ import { type Box } from "./mesh";
 import { TEXT_BLUR, TEXT_PAD } from "./strength";
 
 /**
+ * What the text mask is drawn in. Only its alpha is read (the pencil thins
+ * where it is opaque), so this black is never paint, and not a token.
+ */
+// eslint-disable-next-line no-restricted-syntax -- a mask's alpha, not paint
+const MASK_INK = "#000";
+
+/**
  * Every line of text under `roots`, as boxes in page px (or in the
  * coordinates `origin` sets): one per line fragment of each text node, so
  * the gaps between lines and the ragged ends of a paragraph aren't covered.
@@ -77,8 +84,8 @@ export function drawTextMask(
     -band.left * scale,
     -band.top * scale,
   );
-  context.fillStyle = "#000";
-  context.shadowColor = "#000";
+  context.fillStyle = MASK_INK;
+  context.shadowColor = MASK_INK;
   context.shadowBlur = TEXT_BLUR * scale;
   context.shadowOffsetX = away * scale;
   context.shadowOffsetY = 0;

@@ -6,6 +6,9 @@ export const FRAME_PX = 512;
 /** The shared ground line, in the frame's pixels from its top. */
 export const GROUND_LINE_PX = 505;
 
+/** The highest any pose reaches (standing, his head), in the frame's pixels from its top. Measured from the art. */
+export const HEAD_PX = 7;
+
 /**
  * Where each drawing meets the ground: its first and last point of contact
  * (feet, knees, hands or chest) along the frame, in the frame's pixels.

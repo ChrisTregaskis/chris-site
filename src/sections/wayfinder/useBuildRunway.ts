@@ -28,7 +28,9 @@ const NEXT_ENTERS_AT = 0.7;
 
 /**
  * The b3 build lane: the section pins in the middle of the screen (clear of
- * the sticky bar, or bottom-aligned when it can't fit beneath it) while a
+ * the sticky bar; bottom-aligned when it can't fit beneath it, or, if that
+ * would cut through its heading, with the heading wholly under the bar and
+ * the track just below it) while a
  * runway of 2.5 times the track's height (at least 30% of the viewport) plays
  * the track out, so a quick flick can't skip it. Writes the fill straight to
  * the track (`--p`) and reports how many steps are lit. The run is
@@ -58,7 +60,13 @@ export function useBuildRunway(
     }
     const height = section.offsetHeight;
     const runway = Math.max(track.offsetHeight * 2.5, window.innerHeight * 0.3);
-    const pinTop = pinTopFor(window.innerHeight, height, topClearance());
+    // Where the heading and the track start in the section: on a screen too
+    // short for the whole section, the bar never cuts through the heading.
+    const pinTop = pinTopFor(window.innerHeight, height, topClearance(), {
+      head: parseFloat(getComputedStyle(section).paddingTop) || 0,
+      body:
+        track.getBoundingClientRect().top - section.getBoundingClientRect().top,
+    });
     const tail = runwayTail(
       window.innerHeight,
       pinTop,

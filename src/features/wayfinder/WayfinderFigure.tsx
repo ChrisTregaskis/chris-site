@@ -26,7 +26,7 @@ import {
   VIEW_BOX,
 } from "./iso";
 import { PART_ORDER, type PartId, type PlatformIndex } from "./parts";
-import { TAG_PX, tagLayout, type TagSpec } from "./tags";
+import { liteViewBox, TAG_PX, tagLayout, type TagSpec } from "./tags";
 import { useExplode } from "./useExplode";
 import { useFigureZoom } from "./useFigureZoom";
 import { cn } from "@/lib/cn";
@@ -470,6 +470,11 @@ export function WayfinderFigure({
     () => tagLayout(lite, unitsPerPx, platform),
     [lite, unitsPerPx, platform],
   );
+  // On phones the frame reaches up to take in the numbers (see `liteViewBox`).
+  const viewBox = useMemo(
+    () => (lite ? liteViewBox(placed, unitsPerPx) : VIEW_BOX),
+    [lite, placed, unitsPerPx],
+  );
   const focus = apart ? selected : null;
   const { order, register, whenAssembled } = useExplode({
     apart,
@@ -501,7 +506,7 @@ export function WayfinderFigure({
     <div ref={boxRef} className="relative">
       <svg
         ref={register("zoom")}
-        viewBox={VIEW_BOX}
+        viewBox={viewBox}
         role="img"
         aria-label={
           apart

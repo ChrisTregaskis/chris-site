@@ -50,21 +50,37 @@ export function viewportProgress(
   return clamp01((viewportHeight - top) / (viewportHeight + height));
 }
 
+/** Where a pinned panel's parts start, px from its top. */
+export interface PanelShape {
+  /** Its first content, below its top padding: its heading. */
+  head?: number;
+  /**
+   * What plays out in it. Everything above (the heading and its lede) is
+   * its head, ending at least 16px above this.
+   */
+  body?: number;
+}
+
 /**
  * Where a pinned panel of `height` sits, from the viewport top: centred, but
  * at least 16px below the sticky bar (`clearance`). One too tall for the room
- * under the bar lines its bottom up 16px above the viewport's bottom instead,
- * so whatever plays out in it stays in view while it is pinned.
+ * under the bar lines its bottom up 16px above the viewport's bottom, so
+ * whatever plays out in it stays in view, as long as that leaves its heading
+ * clear of the bar. Where it wouldn't, the bar never cuts through the
+ * heading: the whole head goes under it and the body pins 16px below it
+ * (or, a body too tall even for that, bottom-aligned).
  */
 export function pinTopFor(
   viewportHeight: number,
   height: number,
   clearance = 0,
+  { head = 0, body = 0 }: PanelShape = {},
 ): number {
   const top = Math.max(clearance + 16, (viewportHeight - height) / 2);
-  return top + height > viewportHeight - 16
-    ? viewportHeight - height - 16
-    : top;
+  if (top + height <= viewportHeight - 16) return top;
+  const bottomAligned = viewportHeight - height - 16;
+  if (bottomAligned + head >= clearance + 16) return bottomAligned;
+  return Math.min(bottomAligned, clearance + 16 - body);
 }
 
 /**
