@@ -110,6 +110,27 @@ describe("the rings' layout", () => {
     });
   });
 
+  it("draws every node whole inside the frame, stroke and all, at both layouts", () => {
+    // The heaviest stroke a node takes (a wall that holds) is 2.75 units.
+    const STROKE = 1.5;
+    const frames = {
+      square: { top: -HALF, bottom: HALF },
+      compact: COMPACT,
+    } as const;
+    for (const [layout, frame] of Object.entries(frames)) {
+      for (const id of NODE_IDS) {
+        const node = NODES[id];
+        const [x, y] = node.at;
+        const r = nodeRadius(node.kind) + STROKE;
+        const where = `${id} (${layout})`;
+        expect(x - r, where).toBeGreaterThanOrEqual(-HALF);
+        expect(x + r, where).toBeLessThanOrEqual(HALF);
+        expect(y - r, where).toBeGreaterThanOrEqual(frame.top);
+        expect(y + r, where).toBeLessThanOrEqual(frame.bottom);
+      }
+    }
+  });
+
   it("never lets two nodes touch", () => {
     const drawn = NODE_IDS.filter(
       (id) => !["policy", "data"].includes(NODES[id].kind),
