@@ -179,7 +179,7 @@ export const JOURNEYS: readonly Journey[] = [
     id: "direct",
     label: "Open the database directly",
     steps: [
-      log("engineer", "opens the way in under their own named sign-in"),
+      log("engineer", "opens the way in under their own sign-in"),
       flash("engineer"),
       go("engineer-host"),
       flash("gate"),
