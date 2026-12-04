@@ -94,7 +94,7 @@ export const STEPS: Record<StepId, Step> = {
     journey: "out",
     kicker: "The private network",
     heading: "A network with no way out",
-    text: "The functions run in a private network with no NAT, so nothing in it can reach the internet. They reach sign-in and video storage through private endpoints, never the open web.",
+    text: "The functions run in a private network with no route to the internet. They reach sign-in and video storage through private endpoints, never the open web.",
     details: [
       {
         id: "net-out",
@@ -254,7 +254,7 @@ export const STEPS: Record<StepId, Step> = {
     journey: "direct",
     kicker: "Direct access",
     heading: "Nobody edits the data by hand",
-    text: "People change data through the app: an admin's edits are API requests, checked like anyone else's. Opening the database directly is another door: a private host with no public address, opened only under the engineer's own IAM sign-in, as a login that can read and never write. Schema changes don't come this way either: migrations run as one-job functions, started under IAM.",
+    text: "People change data through the app: an admin's edits are API requests, checked like anyone else's. Opening the database directly is another door: a private host with no public address, opened only under the engineer's own named sign-in, as a login that can read and never write. Schema changes don't come this way either: migrations run as one-job functions, started by a named person.",
     details: [
       {
         id: "direct-app",
@@ -264,7 +264,7 @@ export const STEPS: Record<StepId, Step> = {
       },
       {
         id: "direct-iam",
-        text: "Opened only under the engineer's own IAM sign-in",
+        text: "Opened only under the engineer's own named sign-in",
         nodes: ["gate"],
         routes: ["engineer-host"],
       },
