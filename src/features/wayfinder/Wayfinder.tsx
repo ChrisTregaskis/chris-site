@@ -71,6 +71,38 @@ interface Override {
 }
 
 /**
+ * The stage the figure pins in: flush under the top bar when stacked (its own
+ * backing), at 6vh side by side (the figure well below the bar); either way
+ * marked `data-bar-flush`, so the bar's fade drops while it's stuck. Static
+ * (reduced motion), it doesn't pin.
+ */
+function stageLook(still: boolean) {
+  const look =
+    "block pb-[18px] pt-[10px] wide:flex wide:h-[88vh] wide:flex-col wide:items-center wide:justify-center wide:gap-[14px] wide:p-0";
+  return still
+    ? { className: cn(look, "relative") }
+    : {
+        "data-bar-flush": "",
+        className: cn(
+          look,
+          "sticky top-nav z-[3] bg-gradient-to-b from-surface from-90% to-surface/0 wide:top-[6vh] wide:bg-none",
+        ),
+      };
+}
+
+/** What the live region says: the toggle's last press, else the step shown. */
+function announcement(
+  own: Override | null,
+  selected: PartId | null,
+  current: number,
+): string {
+  if (own && !own.quick) return own.apart ? "Taken apart" : "Back together";
+  if (selected) return `Part ${partNumber(selected)}, ${PARTS[selected].name}`;
+  if (current === INTRO_STEP) return "Taken apart, part by part";
+  return current === DEMO_STEP ? "Live demo" : "";
+}
+
+/**
  * Wayfinder, part by part: the isometric figure pins while a card for each
  * step scrolls past, and scrolling, clicking the figure, a card or the picker
  * all select the same step. The first step takes the figure apart; each part
@@ -79,7 +111,11 @@ interface Override {
  * Stacked on the compact phone stage, the picker goes (scrolling moves
  * through the steps, and each card already opens with its number and name):
  * Try it sits on the figure's bottom-right corner, which the board leaves
- * empty.
+ * empty. Static (reduced motion), as the physio rings are: nothing pins,
+ * scrolling selects nothing and the cards lose their runway; the picker (kept
+ * on phones) or a card chooses the step, shown in place, and the demo card
+ * comes first, beside the figure (under it when stacked). Side by side, Try
+ * it plays the route in view of the chat; stacked, the figure is above it.
  */
 export function Wayfinder() {
   const reducedMotion = useReducedMotion() ?? false;
@@ -99,10 +135,11 @@ export function Wayfinder() {
   const { current, stepRef, cardRef, goTo } = useStepSync({
     measure,
     reducedMotion,
+    enabled: !reducedMotion,
   });
   const demo = useWayfinderDemo(reducedMotion);
   const stacked = useMediaQuery(BELOW_WIDE);
-  const compact = useCompactStage();
+  const compact = useCompactStage(reducedMotion);
   const selected = partForStep(current);
   const shown = current || INTRO_STEP;
 
@@ -124,10 +161,23 @@ export function Wayfinder() {
   const apart = own ? own.apart : current >= INTRO_STEP && current < DEMO_STEP;
   const toggleApart = () => setOverride({ step: current, apart: !apart });
 
+  // Static, selecting a step scrolls nowhere: Try it brings the demo card
+  // (first of the cards, beside the figure or under it) wholly into view.
+  const demoCard = useRef<HTMLElement | null>(null);
+  const demoCardRef = useCallback(
+    (element: HTMLElement | null) => {
+      cardRef(DEMO_STEP)(element);
+      demoCard.current = element;
+    },
+    [cardRef],
+  );
   const tryIt = {
     label: "Try it",
     pressed: current === DEMO_STEP,
-    onClick: () => select(DEMO_STEP),
+    onClick: () => {
+      select(DEMO_STEP);
+      if (reducedMotion) demoCard.current?.scrollIntoView({ block: "nearest" });
+    },
   };
 
   const explode = useRef<ExplodeControls | null>(null);
@@ -154,26 +204,37 @@ export function Wayfinder() {
     setPressed(pressedId === id && step === current ? null : { step, id });
   };
 
-  const announcement =
-    own && !own.quick
-      ? own.apart
-        ? "Taken apart"
-        : "Back together"
-      : selected
-        ? `Part ${partNumber(selected)}, ${PARTS[selected].name}`
-        : current === INTRO_STEP
-          ? "Taken apart, part by part"
-          : current === DEMO_STEP
-            ? "Live demo"
-            : "";
+  const demoStep = (
+    <StepCard
+      n={DEMO_STEP}
+      kicker="Try it"
+      heading="Now send it a message"
+      text="Pick a question and watch it travel the real route through the figure. The replies are scripted."
+      on={current === DEMO_STEP}
+      demo
+      still={reducedMotion}
+      badge={CHAT_BUBBLE}
+      badgeLabel="Show the live demo"
+      onSelect={select}
+      stepRef={stepRef(DEMO_STEP)}
+      cardRef={demoCardRef}
+    >
+      <ChatMock
+        messages={demo.messages}
+        typing={demo.typing}
+        trace={demo.trace}
+        onSend={send}
+      />
+    </StepCard>
+  );
 
   return (
     <div className="relative wide:grid wide:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] wide:gap-[clamp(24px,5vw,72px)]">
       <div
         ref={stageRef}
-        data-bar-flush=""
+        data-testid="wayfinder-stage"
         data-compact={compact ? "" : undefined}
-        className="sticky top-nav z-[3] block bg-gradient-to-b from-surface from-90% to-surface/0 pb-[18px] pt-[10px] wide:top-[6vh] wide:flex wide:h-[88vh] wide:flex-col wide:items-center wide:justify-center wide:gap-[14px] wide:bg-none wide:p-0"
+        {...stageLook(reducedMotion)}
       >
         {/* Wide, it sits a little low in the stage: taken apart, the figure
             grows up into the room above (see zoom.ts). */}
@@ -225,17 +286,24 @@ export function Wayfinder() {
           <StageAction action={tryIt} className="bottom-[18px]" />
         ) : null}
         <p className="sr-only" aria-live="polite">
-          {announcement}
+          {announcement(own, selected, current)}
         </p>
       </div>
 
-      <div className="relative z-[1] pb-[34vh] pt-[4vh] wide:py-[30vh]">
+      <div
+        className={cn(
+          "relative z-[1]",
+          reducedMotion ? "pb-6" : "pb-[34vh] pt-[4vh] wide:py-[30vh]",
+        )}
+      >
+        {reducedMotion ? demoStep : null}
         <StepCard
           n={INTRO_STEP}
           kicker={INTRO.name}
           heading={INTRO.heading}
           text={INTRO.text}
           on={current === INTRO_STEP}
+          still={reducedMotion}
           badge={APART_GLYPH}
           badgeLabel="Show the board taken apart"
           onSelect={goTo}
@@ -262,6 +330,7 @@ export function Wayfinder() {
               text={part.text}
               stack={stack}
               on={current === step}
+              still={reducedMotion}
               badge={n}
               badgeLabel={`Show part ${n}, ${part.name}`}
               onSelect={goTo}
@@ -309,26 +378,7 @@ export function Wayfinder() {
             </StepCard>
           );
         })}
-        <StepCard
-          n={DEMO_STEP}
-          kicker="Try it"
-          heading="Now send it a message"
-          text="Pick a question and watch it travel the real route through the figure. The replies are scripted."
-          on={current === DEMO_STEP}
-          demo
-          badge={CHAT_BUBBLE}
-          badgeLabel="Show the live demo"
-          onSelect={select}
-          stepRef={stepRef(DEMO_STEP)}
-          cardRef={cardRef(DEMO_STEP)}
-        >
-          <ChatMock
-            messages={demo.messages}
-            typing={demo.typing}
-            trace={demo.trace}
-            onSend={send}
-          />
-        </StepCard>
+        {reducedMotion ? null : demoStep}
       </div>
     </div>
   );

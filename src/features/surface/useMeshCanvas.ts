@@ -21,7 +21,7 @@ import { drawTextMask, textLineBoxes } from "./textMask";
  * back; over the whole page it reaches them all.
  */
 export const QUIET_SELECTORS = [
-  '#work [data-bar-flush] svg[role="img"]',
+  '[data-testid="wayfinder-stage"] svg[role="img"]',
   '[data-testid="rings-room"]',
   '[data-testid="burpees-count"]',
   "[data-mesh-quiet]",

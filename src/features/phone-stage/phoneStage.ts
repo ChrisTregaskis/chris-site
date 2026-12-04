@@ -16,8 +16,8 @@ export type PhoneStage = "compact" | "current";
 
 /**
  * What the page uses: `compact`, approved on a phone and shipped 25 Nov 2026.
- * `current` stays as the layout's other branch (tests, and the physio
- * chapter under reduced motion keeps its picker regardless).
+ * `current` stays as the layout's other branch (tests, and both diagram
+ * chapters keep their picker under reduced motion regardless).
  */
 export const PHONE_STAGE_LIVE: PhoneStage = "compact";
 

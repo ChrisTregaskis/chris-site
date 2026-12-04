@@ -14,11 +14,12 @@ export const phoneStageSettings = defineDevSettings<PhoneStageSettings>(
 
 /**
  * Whether a diagram chapter pins its compact stage: the setting is
- * `compact` and the chapter is stacked (below `wide`). False until mounted,
- * as `useMediaQuery` is.
+ * `compact`, the chapter is stacked (below `wide`) and it pins at all (not
+ * `still`, under reduced motion, where its picker is how a step is chosen).
+ * False until mounted, as `useMediaQuery` is.
  */
-export function useCompactStage(): boolean {
+export function useCompactStage(still: boolean): boolean {
   const { phoneStage } = useDevSettings(phoneStageSettings);
   const stacked = useMediaQuery(BELOW_WIDE);
-  return phoneStage === "compact" && stacked;
+  return phoneStage === "compact" && stacked && !still;
 }

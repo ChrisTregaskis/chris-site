@@ -1,5 +1,6 @@
 /*
- * Pinned content never slides under the sticky top bar, and is never cut off.
+ * Pinned content never slides under the sticky top bar or into its fade, and
+ * is never cut off.
  *
  * Run in the page by a journey's `evalFile` step (shoot.mjs), at a short
  * viewport. Scrolls the whole page from top to bottom a fifth of a screen at
@@ -12,14 +13,13 @@
  * and form controls, skipping what is hidden (display, visibility, an
  * opacity under 0.05 on the way up, `.sr-only`). Two ways to lose it:
  *
- * - Under the bar: drawn above the bar's edge. The edge is the bar's
- *   bottom, or the bottom of its fade (`.top-bar::after`) while the fade is
- *   faded out to nothing but still rendered: Chrome composited on the GPU
- *   paints that box solid in the bar's colour over a pinned stage (headless
- *   screenshots don't show it, so this reads the fade's computed style). A
- *   fade that's gone (no content, display none, visibility hidden) leaves
- *   the edge at the bar; one at full strength veils what slides under it by
- *   design, and is left out too.
+ * - Under the bar: drawn above the bar's edge, the bottom of its fade
+ *   (`.top-bar::after`) wherever the fade is rendered. At full strength it
+ *   veils whatever sits in it; faded out to nothing but still rendered,
+ *   Chrome composited on the GPU paints its box solid in the bar's colour
+ *   over a pinned stage (headless screenshots show neither as a fault, so
+ *   this reads the fade's computed style). Only a fade that's gone (no
+ *   content, display none, visibility hidden) leaves the edge at the bar.
  * - Cut off, for a drawing (an image, canvas or video, or a drawn SVG,
  *   `svg[role="img"]`, and all it draws): outside an ancestor that clips it
  *   (an element whose overflow isn't visible, clipped to its padding box) or
@@ -29,7 +29,9 @@
  *
  * One exception, declared in the markup: content inside `[data-pin-head]` (a
  * pinned panel's heading and lede) may go under the bar while its body
- * plays, but only whole: the bar's edge may never cut through it.
+ * plays, but only whole: hidden by what's painted solid (the bar, or a
+ * faded-out fade's box), never cut by its edge nor left in a fade at full
+ * strength.
  *
  * Resolves to { violations, pinned }: `violations` lists the worst hit per
  * pinned element, drawing and kind (empty when the page is clear), and
@@ -118,20 +120,28 @@
     return `${shape.tagName} [data-${attr}=${part.dataset[attr]}]`;
   };
 
-  /** The bar's bottom, or its fade's while faded out but still rendered. */
-  const barEdge = () => {
+  /**
+   * The bar's edges: `clear`, the line pinned content stays below (the
+   * bottom of the fade while it's rendered, else the bar's), and `solid`,
+   * what's painted solid above it, behind which a head may go whole (the bar,
+   * or the fade's box while it's faded out but still rendered).
+   */
+  const barEdges = () => {
     const rect = bar.getBoundingClientRect();
     const fade = getComputedStyle(bar, "::after");
     if (
       fade.content === "none" ||
       fade.content === "normal" ||
       fade.display === "none" ||
-      fade.visibility === "hidden" ||
-      parseFloat(fade.opacity) >= 0.05
+      fade.visibility === "hidden"
     )
-      return rect.bottom;
+      return { clear: rect.bottom, solid: rect.bottom };
     const top = rect.top + (parseFloat(fade.top) || rect.height);
-    return Math.max(rect.bottom, top + (parseFloat(fade.height) || 0));
+    const clear = Math.max(rect.bottom, top + (parseFloat(fade.height) || 0));
+    return {
+      clear,
+      solid: parseFloat(fade.opacity) < 0.05 ? clear : rect.bottom,
+    };
   };
   /** Waits for the bar's fade to finish fading in or out. */
   const fadeSettled = async () => {
@@ -291,7 +301,7 @@
           getComputedStyle(element).position === "sticky",
       );
     }
-    const edge = barEdge();
+    const edge = barEdges();
     const at = Math.min(y, end);
     for (const element of candidates) {
       const style = getComputedStyle(element);
@@ -305,7 +315,8 @@
       for (const box of drawnBoxes(element)) {
         const { rect: drawn, label, head, host } = box;
         const under =
-          drawn.top < edge - 0.5 && !(head && drawn.bottom <= edge + 0.5);
+          drawn.top < edge.clear - 0.5 &&
+          !(head && drawn.bottom <= edge.solid + 0.5);
         // A text node is clipped by the element it's in; anything else by its parent.
         const clip = box.figure
           ? clipOf(box.text ? host : host.parentElement)
@@ -319,9 +330,16 @@
         if (!under && !(cut > 0.5)) continue;
         if (hidden(host)) continue;
         if (under) {
+          // The edge it crossed: what's painted solid, or only a fade at full strength.
+          const where =
+            drawn.top >= edge.solid - 0.5
+              ? "in the bar's fade"
+              : head
+                ? "cut by the bar"
+                : "under the bar";
           note(
-            `${name} ${label}${head ? " (head, cut)" : ""}: under the bar`,
-            Math.round(edge - drawn.top),
+            `${name} ${label}${head ? " (head)" : ""}: ${where}`,
+            Math.round(edge.clear - drawn.top),
             at,
           );
         }

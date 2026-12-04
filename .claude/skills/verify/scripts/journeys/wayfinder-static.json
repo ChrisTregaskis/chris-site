@@ -1,0 +1,88 @@
+{
+  "width": 1440,
+  "height": 900,
+  "reducedMotion": true,
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "eval": "window.innerWidth", "expect": 1440 },
+    {
+      "eval": "[...document.querySelectorAll('#main *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => e.classList[0])",
+      "expect": ["chapter-rail__pin", "chapter-rail__pin", "chapter-rail__pin"]
+    },
+    { "scrollTo": "[data-testid=wayfinder-stage]" },
+    { "scrollBy": -80 },
+    { "sleep": 600 },
+    {
+      "eval": "(() => { const s = document.querySelector('[data-testid=wayfinder-stage]'); return { position: getComputedStyle(s).position, flush: s.hasAttribute('data-bar-flush'), compact: s.hasAttribute('data-compact') }; })()",
+      "expect": { "position": "relative", "flush": false, "compact": false }
+    },
+    {
+      "eval": "(() => { const demo = document.querySelector('#work button[aria-label=\"Show the live demo\"]'); const intro = document.querySelector('#work button[aria-label=\"Show the board taken apart\"]'); const stage = document.querySelector('[data-testid=wayfinder-stage]').getBoundingClientRect(); const log = document.querySelector('#work [role=log]').getBoundingClientRect(); return { demoFirst: !!(demo.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING), beside: log.left >= stage.right && log.top < stage.bottom }; })()",
+      "expect": { "demoFirst": true, "beside": true }
+    },
+    { "screenshot": "wf-static-01-stage" },
+    { "eval": "(window.__wfY = scrollY, true)", "expect": true },
+    { "click": "#work button[aria-haspopup=\"listbox\"]" },
+    { "sleep": 300 },
+    { "click": "#work [role=\"option\"]::-p-text(MCP server)" },
+    { "sleep": 600 },
+    {
+      "eval": "(() => ({ apart: document.querySelector('#work svg[role=img]').hasAttribute('data-apart'), current: document.querySelector('#work [aria-current=step]').getAttribute('aria-label'), stayed: scrollY === window.__wfY }))()",
+      "expect": {
+        "apart": true,
+        "current": "Show part 7, MCP server",
+        "stayed": true
+      }
+    },
+    { "screenshot": "wf-static-02-part7" },
+    { "scrollBy": 900 },
+    { "sleep": 500 },
+    {
+      "eval": "document.querySelector('#work [aria-current=step]').getAttribute('aria-label')",
+      "expect": "Show part 7, MCP server"
+    },
+    { "scrollTo": "[data-testid=wayfinder-stage]" },
+    { "scrollBy": -80 },
+    { "sleep": 500 },
+    { "click": "#work button::-p-text(Try it)" },
+    { "sleep": 600 },
+    { "click": "#work button::-p-text(Find me a family SUV)" },
+    { "waitFor": "#work [data-route].opacity-100", "timeout": 10000 },
+    {
+      "eval": "(() => { const bar = document.querySelector('.top-bar').getBoundingClientRect().bottom; const fig = document.querySelector('#work svg[role=img]').getBoundingClientRect(); const log = document.querySelector('#work [role=log]').getBoundingClientRect(); return { figureInView: fig.top >= bar && fig.bottom <= innerHeight, chatInView: log.top >= bar && log.bottom <= innerHeight, pressed: document.querySelector('#work button[aria-pressed]').getAttribute('aria-pressed') }; })()",
+      "expect": { "figureInView": true, "chatInView": true, "pressed": "true" }
+    },
+    { "screenshot": "wf-static-03-demo" },
+    { "viewport": [390, 844] },
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "eval": "window.innerWidth", "expect": 390 },
+    {
+      "eval": "[...document.querySelectorAll('#main *')].filter((e) => getComputedStyle(e).position === 'sticky').map((e) => e.classList[0])",
+      "expect": ["chapter-rail__pin", "chapter-rail__pin", "chapter-rail__pin"]
+    },
+    { "scrollTo": "[data-testid=wayfinder-stage]" },
+    { "scrollBy": -80 },
+    { "sleep": 600 },
+    {
+      "eval": "(() => { const s = document.querySelector('[data-testid=wayfinder-stage]'); return { compact: s.hasAttribute('data-compact'), picker: !!s.querySelector('button[aria-haspopup=\"listbox\"]') }; })()",
+      "expect": { "compact": false, "picker": true }
+    },
+    { "click": "#work button::-p-text(Try it)" },
+    { "sleep": 600 },
+    {
+      "eval": "(() => { const bar = document.querySelector('.top-bar').getBoundingClientRect().bottom; const log = document.querySelector('#work [role=log]').getBoundingClientRect(); const trace = document.querySelector('#work pre[aria-label=Trace]').getBoundingClientRect(); return log.top >= bar && trace.bottom <= innerHeight; })()",
+      "expect": true
+    },
+    { "click": "#work button::-p-text(Find me a family SUV)" },
+    { "waitFor": "#work [data-route].opacity-100", "timeout": 10000 },
+    {
+      "eval": "document.querySelector('#work pre[aria-label=Trace]').textContent.includes('Waiting for a message')",
+      "expect": false
+    },
+    { "screenshot": "wf-static-04-phone-demo" },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}

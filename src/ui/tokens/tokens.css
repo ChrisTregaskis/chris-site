@@ -104,6 +104,7 @@
   --measure: 33em;
   --measure-narrow: 30em;
   --size-nav: 68px; /* the sticky top bar */
+  --size-nav-fade: 24px; /* the top bar's fade below it: pinned content clears it */
 
   /* Radii: drawn corners are square; a control's is just softened */
   --radius-badge: 2px;
