@@ -25,6 +25,7 @@ export function SealFigure({ baseline, still }: SealFigureProps) {
   return (
     <span
       ref={figureRef}
+      data-seal-figure=""
       className="absolute right-0 block aspect-square w-[min(46%,30svh)] wide:w-[min(48%,44svh)]"
       style={{ bottom: `${baseline}em` }}
     >

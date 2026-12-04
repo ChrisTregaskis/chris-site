@@ -116,13 +116,16 @@ export function BuildStory() {
           className={cn("py-[clamp(40px,6vw,80px)]", layout && "sticky")}
           style={layout ? { top: layout.pinTop } : undefined}
         >
+          {/* The head: on a screen too short for the whole lane, it goes
+              under the top bar whole while the track plays (`pinTopFor`). */}
           <h3
             id="build-title"
+            data-pin-head=""
             className="m-0 mb-2 font-display text-title-lg font-normal"
           >
             How it was built
           </h3>
-          <p className="m-0 mb-7 text-muted">
+          <p data-pin-head="" className="m-0 mb-7 text-muted">
             One person carrying the whole stack, because the workflow does the
             carrying.
           </p>

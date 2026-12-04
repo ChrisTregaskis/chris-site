@@ -114,6 +114,13 @@ const TONE = "fill-surface";
 const UNDRAWN = { strokeDasharray: "1 1", strokeDashoffset: 1 } as const;
 const UNSHOWN = { opacity: 0, pointerEvents: "none" } as const;
 
+/**
+ * A mask's stroke. White, because a luminance mask shows what it covers
+ * where it is light: never paint, so not a token, and white in any look.
+ */
+// eslint-disable-next-line no-restricted-syntax -- a luminance mask's white is not paint
+const MASK_STROKE = "fill-none stroke-white [stroke-linecap:butt]";
+
 /** A drawn line's mask: a wide stroke that draws on along the line's path. */
 const maskId = (ids: string, key: StrokeKey) =>
   `${ids}-draw-${key.replace(":", "-")}`;
@@ -311,7 +318,7 @@ export function RingsFigure({
               pathLength={1}
               data-draw={key}
               style={all ? undefined : UNDRAWN}
-              className="fill-none stroke-white stroke-[16] [stroke-linecap:butt] [stroke-linejoin:round]"
+              className={`${MASK_STROKE} stroke-[16] [stroke-linejoin:round]`}
             />
           </mask>
         ))}
@@ -331,7 +338,7 @@ export function RingsFigure({
               data-draw={ring.key}
               style={all ? undefined : UNDRAWN}
               strokeWidth={ring.width}
-              className="fill-none stroke-white [stroke-linecap:butt]"
+              className={MASK_STROKE}
             />
           </mask>
         ))}

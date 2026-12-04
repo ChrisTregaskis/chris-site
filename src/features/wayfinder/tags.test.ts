@@ -12,6 +12,7 @@ import { iso, type Point } from "./iso";
 import { PART_ORDER, PLATFORM_INDEXES } from "./parts";
 import {
   badgeBounds,
+  liteViewBox,
   tagBox,
   tagLayout,
   type TagSpec,
@@ -21,9 +22,12 @@ import { APART_EXTENT } from "./zoom";
 
 /**
  * User units per CSS px where the figure settles: wide screens at 1280,
- * 1440 and 1920 (it grows while apart), then a tablet and two phones.
+ * 1440 and 1920 (it grows while apart) and short ones (it shrinks, down to
+ * `MIN_ZOOM` at 1280), then a tablet and two phones.
  */
-const WIDE = [1.47, 1.33, 1.1];
+const GROWN = [1.47, 1.33, 1.1];
+const SHRUNK = [2.32, 1.93];
+const WIDE = [...SHRUNK, ...GROWN];
 const STACKED = [1.3, 2.57, 3.19];
 
 const overlap = (a: Bounds, b: Bounds) =>
@@ -200,10 +204,32 @@ describe("the exploded figure's number tags", () => {
     expect(failures).toEqual([]);
   });
 
+  it("frames every number on a phone, so none rises out of the drawing under the top bar", () => {
+    for (const u of STACKED) {
+      for (const platform of PLATFORM_INDEXES) {
+        const placed = tagLayout(true, u, platform);
+        const [, top, , height] = liteViewBox(placed, u).split(" ").map(Number);
+        const highest = Math.min(
+          ...[...placed.tags.values()].map((tag) => tagBox(tag, u).top),
+        );
+        // Every number inside the frame, with a leader's pad to spare...
+        expect(highest, `${u} on ${platform}`).toBeGreaterThanOrEqual(top);
+        // ...reaching up past the drawing's own frame only as far as they need.
+        expect(
+          top === -150 || top > highest - 5 * u,
+          `${u} on ${platform}: ${top}`,
+        ).toBe(true);
+        expect(top + height).toBe(-150 + 590);
+      }
+    }
+  });
+
   it("keeps every number within the drawing's own width on wide screens, so growing it keeps them on screen", () => {
     const failures: string[] = [];
     for (const { label, tags, u } of everyPart()) {
-      if (label.includes("lite true")) continue;
+      // Shrunk, it draws in towards its bottom-right corner, so the margin
+      // on its left only grows.
+      if (label.includes("lite true") || SHRUNK.includes(u)) continue;
       for (const tag of tags) {
         if (tagBox(tag, u).left < APART_EXTENT.left) {
           failures.push(`${label}: ${tag.id}`);

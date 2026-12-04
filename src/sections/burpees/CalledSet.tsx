@@ -8,6 +8,7 @@ import { DoneCall } from "./DoneCall";
 import { SetCount } from "./SetCount";
 import { RUN_HEIGHT } from "./stageRun";
 import { useCalledSet } from "./useCalledSet";
+import { useFigureRoom } from "./useFigureRoom";
 import { useStageLayout } from "./useStageLayout";
 import { cn } from "@/lib/cn";
 
@@ -40,6 +41,7 @@ export function CalledSet({ still }: CalledSetProps) {
     baselineRef,
     still ? 0 : STRAIN_OUTSET_EM,
   );
+  const room = useFigureRoom(gridRef, layout, still);
   const done = !still && reps >= SET_REPS;
   // Still, the calls are listed under the count, but the count keeps its
   // column, so the figure stays in front of it.
@@ -54,14 +56,21 @@ export function CalledSet({ still }: CalledSetProps) {
           "grid content-center",
           still
             ? "relative py-10"
-            : "sticky top-nav h-[calc(100svh-var(--size-nav))]",
+            : // Centred, but with room kept above for the figure's head.
+              "sticky top-nav h-[calc(100svh-var(--size-nav))] grid-rows-[minmax(var(--figure-room,0px),1fr)_auto_minmax(0,1fr)]",
         )}
+        style={
+          still
+            ? undefined
+            : ({ "--figure-room": `${room}px` } as CSSProperties)
+        }
       >
         <CountRuler rulerRef={rulerRef} baselineRef={baselineRef} />
         <div
           ref={gridRef}
           className={cn(
             "grid gap-x-[clamp(24px,5vw,72px)]",
+            !still && "row-start-2",
             beside && "grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]",
           )}
           style={{ "--count-fit": layout.fit } as CSSProperties}

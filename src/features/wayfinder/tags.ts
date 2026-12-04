@@ -32,7 +32,7 @@ import {
   unionBounds,
   type Vec3,
 } from "./explode";
-import { BADGES, iso, type Point } from "./iso";
+import { BADGES, iso, type Point, VIEW_BOX } from "./iso";
 import { PART_ORDER, type PartId, type PlatformIndex } from "./parts";
 import { spreadApart } from "@/lib/spread";
 
@@ -374,6 +374,23 @@ export function tagBox(tag: TagSpec, unitsPerPx: number): Bounds {
     top: y - font * 0.5,
     bottom: y + font * 0.5,
   };
+}
+
+/**
+ * The drawing's frame on phones (`lite`): `VIEW_BOX`, reaching up just far
+ * enough to take in every part's numbers, with a leader's pad to spare. On a
+ * phone the drawing pins flush under the top bar, so a number drawn above
+ * its frame would slide under the bar. Measured only when the drawing's
+ * scale changes (a resize); wide, the stage keeps that room instead.
+ */
+export function liteViewBox(layout: TagLayout, unitsPerPx: number): string {
+  const [x, y, width, height] = VIEW_BOX.split(" ").map(Number);
+  let top = y;
+  for (const tag of layout.tags.values()) {
+    top = Math.min(top, tagBox(tag, unitsPerPx).top - TAG_PX.pad * unitsPerPx);
+  }
+  const rise = Math.ceil(y - top);
+  return `${x} ${y - rise} ${width} ${height + rise}`;
 }
 
 /**

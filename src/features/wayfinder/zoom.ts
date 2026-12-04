@@ -4,8 +4,9 @@
  * small, so it scales up towards the page's empty left margin: from its
  * bottom-right corner, so it never moves into the step text beside it or the
  * picker under it, only up and to the left, as far as the room allows (below
- * the top bar, short of the window's edge) and no more than `MAX_ZOOM`.
- * Pure: the hook measures, this decides.
+ * the top bar, short of the window's edge) and no more than `MAX_ZOOM`. In a
+ * window too short for it even as drawn, it shrinks the same way instead,
+ * until its tags clear the bar. Pure: the hook measures, this decides.
  */
 import {
   badgeOffset,
@@ -24,11 +25,14 @@ import { PART_ORDER } from "./parts";
 /** The most the figure grows. */
 export const MAX_ZOOM = 1.5;
 
+/** The most it shrinks, in a window too short for it as drawn. */
+export const MIN_ZOOM = 0.7;
+
 /** How close to the window's left edge the grown figure may come, px. */
 export const EDGE_PX = 24;
 
 /** Room kept for a row of number tags above the topmost piece, px. */
-const TAG_ROOM_PX = 40;
+export const TAG_ROOM_PX = 40;
 
 const [VB_X, VB_Y, VB_W, VB_H] = VIEW_BOX.split(" ").map(Number);
 
@@ -100,9 +104,15 @@ export function zoomFor(
   const x0 = room.left + (width - VB_W * k) / 2;
   const y0 = room.top + (height - VB_H * k) / 2;
   const left = x0 + (extent.left - VB_X) * k;
-  const top = y0 + (extent.top - VB_Y) * k - TAG_ROOM_PX;
+  const drawnTop = y0 + (extent.top - VB_Y) * k;
+  const top = drawnTop - TAG_ROOM_PX;
   // Grown from the bottom-right corner, a point d px from it ends up d·s away.
   const byLeft = (room.right - room.edge) / (room.right - left);
   const byTop = (room.bottom - room.ceiling) / (room.bottom - top);
-  return Math.max(1, Math.min(max, byLeft, byTop));
+  if (byTop >= 1) return Math.max(1, Math.min(max, byLeft, byTop));
+  // Too short even as drawn: the drawing shrinks, but its tags keep their
+  // size, so they still need their room above it.
+  const fit =
+    (room.bottom - room.ceiling - TAG_ROOM_PX) / (room.bottom - drawnTop);
+  return Math.max(MIN_ZOOM, fit);
 }
