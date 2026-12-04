@@ -1,0 +1,31 @@
+{
+  "width": 320,
+  "height": 640,
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "eval": "window.innerWidth", "expect": 320 },
+    {
+      "eval": "document.documentElement.scrollWidth <= window.innerWidth",
+      "expect": true
+    },
+    { "sleep": 600 },
+    { "screenshot": "phone320-01-hero" },
+    { "scrollTo": "#physio" },
+    { "sleep": 1500 },
+    {
+      "eval": "document.documentElement.scrollWidth <= window.innerWidth",
+      "expect": true
+    },
+    { "screenshot": "phone320-02-physio" },
+    { "scrollTo": "#contact" },
+    { "sleep": 1200 },
+    {
+      "eval": "document.documentElement.scrollWidth <= window.innerWidth",
+      "expect": true
+    },
+    { "screenshot": "phone320-03-contact" },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}

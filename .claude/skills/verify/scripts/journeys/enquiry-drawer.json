@@ -1,0 +1,43 @@
+{
+  "width": 1440,
+  "height": 900,
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "scrollTo": "#contact" },
+    { "sleep": 1200 },
+    { "click": "#contact button::-p-text(Get in touch)" },
+    { "waitFor": "dialog[open] form" },
+    { "sleep": 600 },
+    {
+      "eval": "[...document.querySelectorAll('dialog[open] label')].map((l) => l.textContent.trim())",
+      "save": "enquiry-01-labels",
+      "expectIncludes": "Email address"
+    },
+    { "screenshot": "enquiry-01-open" },
+    { "click": "dialog[open] button::-p-text(Send message)" },
+    { "sleep": 400 },
+    {
+      "eval": "document.querySelector('dialog[open]').textContent",
+      "expectIncludes": "Enter your name"
+    },
+    {
+      "eval": "document.querySelector('dialog[open]').textContent",
+      "expectIncludes": "Tell me a little about what you need"
+    },
+    { "screenshot": "enquiry-02-errors" },
+    { "expectNoWrites": true },
+    { "press": "Escape" },
+    { "sleep": 800 },
+    {
+      "eval": "document.querySelector('dialog[open]') === null",
+      "expect": true
+    },
+    {
+      "eval": "document.activeElement && document.activeElement.textContent.trim()",
+      "expect": "Get in touch"
+    },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}

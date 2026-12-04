@@ -1,0 +1,48 @@
+{
+  "width": 390,
+  "height": 844,
+  "record": "phone-390.webm",
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "eval": "window.innerWidth", "expect": 390 },
+    {
+      "eval": "document.documentElement.scrollWidth <= window.innerWidth",
+      "expect": true
+    },
+    {
+      "eval": "getComputedStyle(document.querySelector('header > div > nav[aria-label=\"Primary\"]')).display",
+      "expect": "none"
+    },
+    { "sleep": 600 },
+    { "screenshot": "phone-01-hero" },
+    { "click": "header button[aria-haspopup=\"dialog\"][aria-controls]" },
+    { "waitFor": "dialog[aria-label=\"Menu\"][open]" },
+    { "sleep": 500 },
+    {
+      "eval": "document.querySelector('dialog[aria-label=\"Menu\"]').textContent",
+      "expectIncludes": "Request my CV"
+    },
+    { "screenshot": "phone-02-menu" },
+    { "click": "dialog[aria-label=\"Menu\"] a[href=\"#about\"]" },
+    { "sleep": 2000 },
+    {
+      "eval": "document.querySelector('dialog[aria-label=\"Menu\"]').open",
+      "expect": false
+    },
+    {
+      "eval": "(() => { const top = document.getElementById('about-title').getBoundingClientRect().top; return top > 0 && top < 400; })()",
+      "expect": true
+    },
+    { "screenshot": "phone-03-about" },
+    { "scrollTo": "#contact" },
+    { "sleep": 1200 },
+    {
+      "eval": "document.documentElement.scrollWidth <= window.innerWidth",
+      "expect": true
+    },
+    { "screenshot": "phone-04-contact" },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}
