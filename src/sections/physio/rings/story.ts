@@ -2,10 +2,9 @@ import { type NodeId, type RouteKey } from "./geometry";
 import { type JourneyId } from "./journeys";
 
 /*
- * The rings' scroll story (draft copy, pending Chris's language pass): the
- * drawing is revealed ring by ring from the outside in, then the two side
- * ways in (scheduled work and direct access). Each step has a journey to send
- * through what it has revealed. Design ideas
+ * The rings' scroll story: the drawing is revealed ring by ring from the
+ * outside in, then the two side ways in (scheduled work and direct access).
+ * Each step has a journey to send through what it has revealed. Design ideas
  * only: never versions, stage names, network rules or ranges, regions, role,
  * table, secret or variable names, how credentials reach the code, counts or
  * known gaps.
@@ -254,7 +253,7 @@ export const STEPS: Record<StepId, Step> = {
     journey: "direct",
     kicker: "Direct access",
     heading: "Nobody edits the data by hand",
-    text: "People change data through the app: an admin's edits are API requests, checked like anyone else's. Opening the database directly is another door: a private host with no public address, opened only under the engineer's own named sign-in, as a login that can read and never write. Schema changes don't come this way either: migrations run as one-job functions, started by a named person.",
+    text: "People change data through the app: an admin's edits are API requests, checked like anyone else's. Opening the database directly is another door: a private host with no public address, opened only under the engineer's own sign-in, as a login that can read and never write. Schema changes don't come this way either: migrations run as one-job functions, started only on purpose, never by the app.",
     details: [
       {
         id: "direct-app",
@@ -264,7 +263,7 @@ export const STEPS: Record<StepId, Step> = {
       },
       {
         id: "direct-iam",
-        text: "Opened only under the engineer's own named sign-in",
+        text: "Opened only under the engineer's own sign-in",
         nodes: ["gate"],
         routes: ["engineer-host"],
       },
