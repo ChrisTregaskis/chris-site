@@ -1,0 +1,60 @@
+{
+  "width": 1440,
+  "height": 900,
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    {
+      "eval": "document.title",
+      "expect": "Chris Tregaskis, senior full-stack TypeScript developer"
+    },
+    {
+      "eval": "document.querySelector('#hero-title').textContent",
+      "expectIncludes": "I build whole products"
+    },
+    { "sleep": 600 },
+    { "screenshot": "home-01-hero" },
+    {
+      "click": "header > div > nav[aria-label=\"Primary\"] button[aria-expanded]"
+    },
+    {
+      "eval": "document.querySelector('header > div > nav[aria-label=\"Primary\"] button[aria-expanded]').getAttribute('aria-expanded')",
+      "expect": "true"
+    },
+    { "sleep": 300 },
+    { "screenshot": "home-02-work-menu" },
+    {
+      "click": "header > div > nav[aria-label=\"Primary\"] a[href=\"#physio\"]"
+    },
+    { "sleep": 2000 },
+    {
+      "eval": "(() => { const top = document.getElementById('physio').getBoundingClientRect().top; return top > -40 && top < 240; })()",
+      "expect": true
+    },
+    { "screenshot": "home-03-physio" },
+    {
+      "click": "header > div > nav[aria-label=\"Primary\"] a[href=\"#about\"]"
+    },
+    { "sleep": 2000 },
+    {
+      "eval": "(() => { const top = document.getElementById('about-title').getBoundingClientRect().top; return top > 0 && top < 400; })()",
+      "expect": true
+    },
+    { "screenshot": "home-04-about" },
+    {
+      "click": "header > div > nav[aria-label=\"Primary\"] a[href=\"#contact\"]"
+    },
+    { "sleep": 2000 },
+    {
+      "eval": "(() => { const top = document.getElementById('contact-title').getBoundingClientRect().top; return top > 0 && top < 900; })()",
+      "expect": true
+    },
+    { "screenshot": "home-05-contact" },
+    {
+      "eval": "document.documentElement.scrollWidth <= window.innerWidth",
+      "expect": true
+    },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "width": 1440,
+  "height": 900,
+  "steps": [
+    { "goto": "/" },
+    { "waitFor": "#hero-title" },
+    { "scrollTo": "#about" },
+    { "sleep": 1500 },
+    {
+      "eval": "(() => { const img = document.querySelector('#about img'); return { loaded: img.complete && img.naturalWidth > 0, alt: img.alt }; })()",
+      "expectIncludes": "\"loaded\":true"
+    },
+    {
+      "eval": "document.querySelector('#about').textContent",
+      "expectIncludes": "full-stack TypeScript developer"
+    },
+    { "screenshot": "about-01-section" },
+    { "scrollTo": "#contact" },
+    { "sleep": 1500 },
+    {
+      "eval": "[...document.querySelectorAll('#contact a')].map((a) => ({ text: a.textContent.trim(), href: a.href, target: a.target, rel: a.rel }))",
+      "save": "contact-02-links",
+      "expectIncludes": "https://medium.com/@c.tregaskis"
+    },
+    {
+      "eval": "[...document.querySelectorAll('#contact a')].every((a) => a.target === '_blank' && a.rel.includes('noopener'))",
+      "expect": true
+    },
+    {
+      "eval": "[...document.querySelectorAll('#contact button')].map((b) => b.textContent.trim())",
+      "expect": ["Get in touch", "Request my CV"]
+    },
+    { "screenshot": "contact-01-section" },
+    { "expectNoErrors": true },
+    { "expectNoWrites": true }
+  ]
+}
