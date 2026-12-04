@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Wayfinder } from "./Wayfinder";
 import { phoneStageSettings } from "@/features/phone-stage";
+import { QUIET_SELECTORS } from "@/features/surface";
 
 // Reduced motion: the demo's messages arrive without waiting on animation.
 beforeEach(() => {
@@ -32,6 +33,11 @@ const announced = () =>
       element?.getAttribute("aria-live") === "polite" &&
       element.tagName === "P",
   );
+/** Each card's number, in the page's order. */
+const cardBadges = () =>
+  screen.getAllByRole("button", {
+    name: /^Show (the board taken apart|the live demo|part \d+,)/,
+  });
 const toggle = () =>
   screen.getByRole("button", {
     name: /^(Take it apart|Put it back together)$/,
@@ -78,8 +84,9 @@ describe("Wayfinder", () => {
     expect(three).not.toHaveAttribute("aria-current");
   });
 
-  it("jumps to the demo with Try it", async () => {
+  it("jumps to the demo with Try it, bringing the chat into view", async () => {
     const user = userEvent.setup();
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
     render(<Wayfinder />);
     const tryIt = screen.getByRole("button", { name: "Try it" });
     expect(tryIt).toHaveAttribute("aria-pressed", "false");
@@ -89,6 +96,15 @@ describe("Wayfinder", () => {
     expect(picker()).toHaveAccessibleName(
       "Wayfinder part 10 Try it, live demo",
     );
+    // Static, nothing follows the scroll: the chat is brought on screen if
+    // it isn't (beside the figure, it already is).
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(scrolled).toHaveBeenCalledWith({ block: "nearest" });
+    const card = scrolled.mock.contexts[0];
+    if (!(card instanceof HTMLElement)) throw new Error("no card scrolled");
+    expect(
+      within(card).getByRole("log", { name: "Wayfinder chat" }),
+    ).toBeInTheDocument();
   });
 
   it("takes the board apart at the intro, keeping the picker and the announcement in step", async () => {
@@ -346,6 +362,43 @@ describe("Wayfinder", () => {
   });
 });
 
+describe("Wayfinder, static (reduced motion)", () => {
+  it("pins nothing, and shows a picked part in place without scrolling", async () => {
+    const user = userEvent.setup();
+    const scrolled = vi.spyOn(window, "scrollTo");
+    render(<Wayfinder />);
+    const stage = screen.getByTestId("wayfinder-stage");
+    expect(stage).not.toHaveClass("sticky");
+    expect(stage).not.toHaveAttribute("data-bar-flush");
+
+    await user.click(picker());
+    await user.click(screen.getByRole("option", { name: /MCP server/ }));
+    expect(figure()).toHaveAttribute("data-apart");
+    expect(announced()).toHaveTextContent("Part 7, MCP server");
+    expect(
+      screen.getByRole("button", { name: "Show part 7, MCP server" }),
+    ).toHaveAttribute("aria-current", "step");
+    expect(scrolled).not.toHaveBeenCalled();
+  });
+
+  it("puts the demo first, beside the figure, with every card at full strength and no runway", () => {
+    render(<Wayfinder />);
+    const badges = cardBadges();
+    expect(badges[0]).toHaveAccessibleName("Show the live demo");
+    expect(badges[1]).toHaveAccessibleName("Show the board taken apart");
+    for (const badge of badges) {
+      const card = badge.parentElement;
+      expect(card?.className).not.toMatch(/tone-dim/);
+      expect(card?.parentElement?.className).not.toMatch(/min-h-/);
+    }
+  });
+
+  it("leaves the figure where the mesh finds it to step back from", () => {
+    render(<Wayfinder />);
+    expect(document.querySelector(QUIET_SELECTORS[0])).toBe(figure());
+  });
+});
+
 describe("Wayfinder on a phone", () => {
   beforeEach(() => {
     vi.stubGlobal("matchMedia", (query: string) => ({
@@ -382,35 +435,16 @@ describe("Wayfinder on a phone", () => {
     ).toHaveLength(3);
   });
 
-  it("pins the figure alone on the compact stage, with Try it on it jumping to the demo", async () => {
-    const user = userEvent.setup();
-    render(<Wayfinder />);
-    expect(
-      screen.queryByRole("button", { name: /^Wayfinder part/ }),
-    ).toBeNull();
-    // Each card still opens with its number and name, as the picker did.
-    expect(
-      screen.getByRole("button", { name: "Show part 3, Supervisor agent" })
-        .nextElementSibling,
-    ).toHaveTextContent("Supervisor agent");
-    const stage = figure().closest("[data-compact]");
-    if (!(stage instanceof HTMLElement)) throw new Error("no compact stage");
-    const tryIt = within(stage).getByRole("button", { name: "Try it" });
-    expect(tryIt).toHaveAttribute("aria-pressed", "false");
+  it("keeps the picker on a phone, whichever stage is chosen: static, it's how a step is chosen", () => {
+    const { unmount } = render(<Wayfinder />);
+    expect(picker()).toBeInTheDocument();
+    expect(figure().closest("[data-compact]")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Try it" })).toHaveLength(1);
+    unmount();
 
-    await user.click(tryIt);
-    expect(tryIt).toHaveAttribute("aria-pressed", "true");
-    expect(
-      screen.getByRole("button", { name: "Show the live demo" }),
-    ).toHaveAttribute("aria-current", "step");
-    expect(screen.getByText("Live demo")).toBeInTheDocument();
-  });
-
-  it("keeps the picker on a phone when the current stage is chosen", async () => {
     act(() => phoneStageSettings.set({ phoneStage: "current" }));
     render(<Wayfinder />);
     expect(picker()).toBeInTheDocument();
     expect(figure().closest("[data-compact]")).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Try it" })).toHaveLength(1);
   });
 });

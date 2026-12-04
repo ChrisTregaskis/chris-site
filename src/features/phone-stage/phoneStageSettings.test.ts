@@ -24,15 +24,21 @@ describe("the phone stage", () => {
 
   it("is compact only when stacked, and only while compact is chosen", () => {
     media(true);
-    const { result } = renderHook(() => useCompactStage());
+    const { result } = renderHook(() => useCompactStage(false));
     expect(result.current).toBe(true);
     act(() => phoneStageSettings.set({ phoneStage: "current" }));
     expect(result.current).toBe(false);
   });
 
+  it("is never compact when still: nothing pins under reduced motion", () => {
+    media(true);
+    const { result } = renderHook(() => useCompactStage(true));
+    expect(result.current).toBe(false);
+  });
+
   it("leaves the side-by-side layout alone", () => {
     media(false);
-    const { result } = renderHook(() => useCompactStage());
+    const { result } = renderHook(() => useCompactStage(false));
     expect(result.current).toBe(false);
   });
 });

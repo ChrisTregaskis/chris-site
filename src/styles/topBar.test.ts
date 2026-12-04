@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import postcss, { type Rule } from "postcss";
 import { describe, expect, it } from "vitest";
+import { BAR_FADE_PX } from "@/lib/topClearance";
 
 /**
  * The top bar's fade, as the stylesheet sets it. While a stage pinned flush
@@ -14,6 +15,10 @@ import { describe, expect, it } from "vitest";
  */
 const css = postcss.parse(
   readFileSync(resolve(__dirname, "index.css"), "utf8"),
+);
+const tokens = readFileSync(
+  resolve(__dirname, "../ui/tokens/tokens.css"),
+  "utf8",
 );
 
 function declarations(selector: string): Map<string, string> {
@@ -35,6 +40,13 @@ describe("the top bar's fade", () => {
     expect(fade.get("content")).toBe('""');
     expect(fade.get("top")).toBe("100%");
     expect(fade.get("visibility") ?? "visible").toBe("visible");
+  });
+
+  it("is as deep as the room pinned content keeps below the bar", () => {
+    expect(declarations(".top-bar::after").get("height")).toBe(
+      "var(--size-nav-fade)",
+    );
+    expect(tokens).toMatch(new RegExp(`--size-nav-fade:\\s*${BAR_FADE_PX}px;`));
   });
 
   it("is hidden outright under a stage pinned flush to the bar, not just faded", () => {

@@ -116,7 +116,7 @@ function highlightOf(step: StepId, detailId: string | null): Highlight {
 export function RingsExplorer() {
   const still = useReducedMotion() ?? false;
   const stacked = useMediaQuery(BELOW_WIDE);
-  const compact = useCompactStage() && !still;
+  const compact = useCompactStage(still);
   const look = LOOK[compact ? "compact" : "current"];
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);

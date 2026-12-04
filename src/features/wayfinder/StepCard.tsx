@@ -13,6 +13,8 @@ interface StepCardProps {
   on: boolean;
   /** The demo card: no click-to-select on the card itself, a little wider. */
   demo?: boolean;
+  /** Static (reduced motion): nothing scrolls past, so no runway and no dimming. */
+  still?: boolean;
   /** The number badge's content (the demo shows a chat bubble). */
   badge?: ReactNode;
   badgeLabel: string;
@@ -34,6 +36,7 @@ export function StepCard({
   stack,
   on,
   demo = false,
+  still = false,
   badge,
   badgeLabel,
   onSelect,
@@ -55,7 +58,10 @@ export function StepCard({
   return (
     <div
       ref={stepRef}
-      className="flex min-h-[58vh] items-center wide:min-h-[62vh]"
+      className={cn(
+        "flex",
+        still ? "py-2" : "min-h-[58vh] items-center wide:min-h-[62vh]",
+      )}
     >
       {/* The number button is the keyboard route; the card click is a shortcut. */}
       <div
@@ -68,7 +74,8 @@ export function StepCard({
             : "cursor-pointer wide:max-w-[430px]",
           // Side by side, the others step back a tone (still 4.5:1), and come
           // back up while hovered, so they read as something to press.
-          !on && "wide:[&:not(:hover)]:tone-dim",
+          // Static, every card reads at full strength, as the rings' words do.
+          !on && !still && "wide:[&:not(:hover)]:tone-dim",
         )}
       >
         <button

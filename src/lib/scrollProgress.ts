@@ -1,3 +1,5 @@
+import { BAR_FADE_PX } from "./topClearance";
+
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
@@ -56,31 +58,37 @@ export interface PanelShape {
   head?: number;
   /**
    * What plays out in it. Everything above (the heading and its lede) is
-   * its head, ending at least 16px above this.
+   * its head, ending at least the bar's fade (`BAR_FADE_PX`) above this.
    */
   body?: number;
+  /** Its bottom padding: nothing is drawn there. */
+  foot?: number;
 }
 
 /**
  * Where a pinned panel of `height` sits, from the viewport top: centred, but
- * at least 16px below the sticky bar (`clearance`). One too tall for the room
- * under the bar lines its bottom up 16px above the viewport's bottom, so
- * whatever plays out in it stays in view, as long as that leaves its heading
- * clear of the bar. Where it wouldn't, the bar never cuts through the
- * heading: the whole head goes under it and the body pins 16px below it
- * (or, a body too tall even for that, bottom-aligned).
+ * clear of the sticky bar (`clearance`, its height) and the fade below it.
+ * One too tall for the room under the bar lines its last content (above its
+ * empty bottom padding, which may go below the screen) up 16px above the
+ * viewport's bottom, so whatever plays out in it stays in view, as long as
+ * that leaves its heading clear of the fade. Where it wouldn't, the bar
+ * never cuts through the heading: the whole head goes under it and the body
+ * pins just clear of the fade (a body too tall even for that keeps its last
+ * content 16px above the viewport's bottom).
  */
 export function pinTopFor(
   viewportHeight: number,
   height: number,
   clearance = 0,
-  { head = 0, body = 0 }: PanelShape = {},
+  { head = 0, body = 0, foot = 0 }: PanelShape = {},
 ): number {
-  const top = Math.max(clearance + 16, (viewportHeight - height) / 2);
-  if (top + height <= viewportHeight - 16) return top;
-  const bottomAligned = viewportHeight - height - 16;
-  if (bottomAligned + head >= clearance + 16) return bottomAligned;
-  return Math.min(bottomAligned, clearance + 16 - body);
+  const clear = clearance + BAR_FADE_PX;
+  const drawn = height - foot;
+  const top = Math.max(clear, (viewportHeight - height) / 2);
+  if (top + drawn <= viewportHeight - 16) return top;
+  const bottomAligned = viewportHeight - drawn - 16;
+  if (bottomAligned + head >= clear) return bottomAligned;
+  return Math.min(bottomAligned, clear - body);
 }
 
 /**
