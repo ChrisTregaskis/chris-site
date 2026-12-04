@@ -126,8 +126,7 @@ export function BuildStory() {
             How it was built
           </h3>
           <p data-pin-head="" className="m-0 mb-7 text-muted">
-            One person carrying the whole stack, because the workflow does the
-            carrying.
+            The whole stack, at pace, because the workflow does the carrying.
           </p>
           <div
             ref={trackRef}
