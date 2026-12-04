@@ -1,0 +1,104 @@
+{
+  "width": 1440,
+  "height": 900,
+  "reducedMotion": true,
+  "steps": [
+    {
+      "goto": "/"
+    },
+    {
+      "waitFor": "#hero-title"
+    },
+    {
+      "eval": "window.innerWidth",
+      "expect": 1440
+    },
+    {
+      "scrollTo": "#physio"
+    },
+    {
+      "sleep": 800
+    },
+    {
+      "waitFor": "[data-testid=rings-figure]",
+      "timeout": 15000
+    },
+    {
+      "eval": "getComputedStyle(document.querySelector('[data-testid=rings-stage]')).position",
+      "expect": "relative"
+    },
+    {
+      "eval": "document.querySelectorAll('#physio [data-step-text]').length",
+      "expect": 6
+    },
+    {
+      "eval": "document.querySelectorAll('#physio [data-step-text][aria-hidden=\"true\"], #physio [data-reveal=\"hidden\"]').length",
+      "expect": 0
+    },
+    {
+      "screenshot": "physio-static-01-all-rings"
+    },
+    {
+      "click": "#physio button[aria-haspopup=\"listbox\"]"
+    },
+    {
+      "sleep": 300
+    },
+    {
+      "click": "#physio [role=\"option\"]::-p-text(The queue)"
+    },
+    {
+      "sleep": 300
+    },
+    {
+      "click": "#physio button::-p-text(Try it)"
+    },
+    {
+      "waitFor": "[data-testid=rings-stage] ::-p-text(claims the job)",
+      "timeout": 15000
+    },
+    {
+      "eval": "document.querySelector('#physio [data-token]').getAttribute('data-token')",
+      "expect": "done"
+    },
+    {
+      "screenshot": "physio-static-02-queue"
+    },
+    {
+      "viewport": [390, 844]
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "waitFor": "#hero-title"
+    },
+    {
+      "eval": "window.innerWidth",
+      "expect": 390
+    },
+    {
+      "scrollTo": "#physio"
+    },
+    {
+      "sleep": 800
+    },
+    {
+      "waitFor": "[data-testid=rings-figure]",
+      "timeout": 15000
+    },
+    {
+      "eval": "!document.querySelector('[data-testid=rings-stage][data-compact]') && !!document.querySelector('#physio button[aria-haspopup=\"listbox\"]')",
+      "expect": true
+    },
+    {
+      "screenshot": "physio-static-03-phone-picker"
+    },
+    {
+      "expectNoErrors": true
+    },
+    {
+      "expectNoWrites": true
+    }
+  ]
+}

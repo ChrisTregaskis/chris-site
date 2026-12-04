@@ -1,0 +1,145 @@
+{
+  "width": 1440,
+  "height": 900,
+  "steps": [
+    {
+      "goto": "/"
+    },
+    {
+      "waitFor": "#hero-title"
+    },
+    {
+      "eval": "window.innerWidth",
+      "expect": 1440
+    },
+    {
+      "scrollTo": "#physio"
+    },
+    {
+      "sleep": 1500
+    },
+    {
+      "waitFor": "[data-testid=rings-figure]",
+      "timeout": 15000
+    },
+    {
+      "eval": "getComputedStyle(document.querySelector('[data-testid=rings-stage]')).position",
+      "expect": "sticky"
+    },
+    {
+      "eval": "document.querySelectorAll('#physio [data-step-text]').length",
+      "expect": 6
+    },
+    {
+      "eval": "[...document.querySelectorAll('#physio [data-step-text]')].every((e) => e.getAttribute('aria-hidden') === 'true')",
+      "expect": true
+    },
+    {
+      "screenshot": "physio-01-stage"
+    },
+    {
+      "click": "#physio button[aria-haspopup=\"listbox\"]"
+    },
+    {
+      "sleep": 300
+    },
+    {
+      "click": "#physio [role=\"option\"]::-p-text(Postgres)"
+    },
+    {
+      "sleep": 2500
+    },
+    {
+      "eval": "document.querySelector('#physio button[aria-haspopup=\"listbox\"]').textContent.includes('Postgres')",
+      "expect": true
+    },
+    {
+      "eval": "document.querySelector('[data-step-text=\"centre\"]').getAttribute('aria-hidden') !== 'true'",
+      "expect": true
+    },
+    {
+      "eval": "Math.abs(document.querySelector('[data-testid=rings-stage]').getBoundingClientRect().top - document.querySelector('.top-bar').getBoundingClientRect().bottom) < 1",
+      "expect": true
+    },
+    {
+      "screenshot": "physio-02-postgres"
+    },
+    {
+      "click": "#physio button::-p-text(Try it)"
+    },
+    {
+      "waitFor": "#physio [data-ring=\"policy\"][data-held]",
+      "timeout": 15000
+    },
+    {
+      "waitFor": "#physio ::-p-text(none come back)",
+      "timeout": 5000
+    },
+    {
+      "screenshot": "physio-03-journey"
+    },
+    {
+      "waitFor": "#physio ::-p-text(No sessions)",
+      "timeout": 15000
+    },
+    {
+      "viewport": [390, 844]
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "waitFor": "#hero-title"
+    },
+    {
+      "eval": "window.innerWidth",
+      "expect": 390
+    },
+    {
+      "scrollTo": "#physio"
+    },
+    {
+      "sleep": 1500
+    },
+    {
+      "waitFor": "[data-testid=rings-figure]",
+      "timeout": 15000
+    },
+    {
+      "eval": "!!document.querySelector('[data-testid=rings-stage][data-compact]') && !document.querySelector('#physio button[aria-haspopup=\"listbox\"]')",
+      "expect": true
+    },
+    {
+      "scrollTo": "[data-step=\"edge\"]"
+    },
+    {
+      "sleep": 2000
+    },
+    {
+      "eval": "[...document.querySelectorAll('#physio [data-step-text]')].filter((e) => e.getAttribute('aria-hidden') !== 'true').map((e) => e.getAttribute('data-step-text'))",
+      "expect": ["edge"]
+    },
+    {
+      "screenshot": "physio-04-phone-edge"
+    },
+    {
+      "click": "[data-testid=rings-stage] button::-p-text(Try it)"
+    },
+    {
+      "waitFor": "#physio ::-p-text(Signed in as Acme)",
+      "timeout": 15000
+    },
+    {
+      "sleep": 500
+    },
+    {
+      "screenshot": "physio-05-phone-journey"
+    },
+    {
+      "expectNoErrors": true
+    },
+    {
+      "expectNoWrites": true
+    }
+  ]
+}
