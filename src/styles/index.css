@@ -357,7 +357,10 @@
    * chapter tone under the bar; surface otherwise), with a short fade below
    * it so content slides away under the bar rather than meeting a hard edge.
    * The fade drops while a stage pinned flush to the bar ([data-bar-flush],
-   * the Wayfinder figure) is stuck there: it has its own backing.
+   * the Wayfinder figure and the physio rings) is stuck there: it has its
+   * own backing. It fades out, then is hidden outright: faded to nothing but
+   * still rendered, Chrome (composited on the GPU) paints its box solid in
+   * the bar's colour over the pinned stage, cutting off the drawing's top.
    */
   .top-bar {
     background-color: rgb(var(--bar-tone, var(--color-surface)));
@@ -374,10 +377,16 @@
       rgb(var(--bar-tone, var(--color-surface))),
       rgb(var(--bar-tone, var(--color-surface)) / 0)
     );
-    transition: opacity var(--duration-state) var(--ease-enter);
+    transition:
+      opacity var(--duration-state) var(--ease-enter),
+      visibility 0s;
   }
   .top-bar[data-flush]::after {
     opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-state) var(--ease-enter),
+      visibility 0s linear var(--duration-state);
   }
 }
 
